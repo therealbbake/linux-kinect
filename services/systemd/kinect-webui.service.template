@@ -1,0 +1,23 @@
+[Unit]
+Description=Kinect Web UI Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__RUN_USER__
+Group=__RUN_USER__
+WorkingDirectory=__PROJECT_DIR__/services/kinect_webui
+PermissionsStartOnly=true
+Environment=KINECT_VIDEO_DEVICE=/dev/video10
+Environment=KINECT_WEBCAM_BIN=__PREFIX__/bin/Kinect_Webcam
+Environment=KINECT_SENSOR_BRIDGE_BIN=__SENSOR_BRIDGE_BIN__
+Environment=KINECT_HOST=__HOST__
+Environment=KINECT_PORT=__PORT__
+ExecStartPre=-/usr/bin/bash -lc '/usr/sbin/modprobe v4l2loopback video_nr=10 card_label="Kinect2 Webcam" exclusive_caps=1 || /usr/bin/modprobe v4l2loopback video_nr=10 card_label="Kinect2 Webcam" exclusive_caps=1'
+ExecStart=__PYTHON_BIN__ __PROJECT_DIR__/services/kinect_webui/app.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
